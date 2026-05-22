@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Goyang Barrier-Free Map</title>
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+
+  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:'Pretendard', sans-serif;
+    }
+
+    body{
+      background:#f5f2ed;
+      display:flex;
+      height:100vh;
+      overflow:hidden;
+    }
+
+    .sidebar{
+      width:340px;
+      background:#faf7f3;
+      padding:40px 30px;
+      border-right:1px solid #ddd;
+      overflow-y:auto;
+      box-shadow:4px 0 20px rgba(0,0,0,0.05);
+      z-index:999;
+    }
+
+    .title{
+      font-size:52px;
+      font-weight:800;
+      color:#1e293b;
+      line-height:1;
+      margin-bottom:10px;
+    }
+
+    .subtitle{
+      font-size:26px;
+      font-weight:700;
+      color:#e76f51;
+      margin-bottom:24px;
+    }
+
+    .description{
+      color:#555;
+      line-height:1.6;
+      margin-bottom:35px;
+      font-size:16px;
+    }
+
+    .legend-title{
+      font-weight:700;
+      margin-bottom:15px;
+      font-size:20px;
+    }
+
+    .legend{
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+    }
+
+    .legend-item{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      font-size:15px;
+      color:#444;
+    }
+
+    .color-box{
+      width:28px;
+      height:18px;
+      border-radius:4px;
+    }
+
+    .note{
+      margin-top:30px;
+      color:#666;
+      line-height:1.5;
+      font-size:14px;
+    }
+
+    #map{
+      flex:1;
+    }
+
+    .leaflet-popup-content{
+      font-size:14px;
+      line-height:1.5;
+    }
+
+    .popup-title{
+      font-weight:700;
+      font-size:16px;
+      margin-bottom:6px;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="sidebar">
+
+  <div class="title">Goyang City</div>
+  <div class="subtitle">Barrier-Free Map</div>
+
+  <div class="description">
+    Accessibility visualization across districts in Goyang City.
+    Higher values indicate better barrier-free conditions.
+  </div>
+
+  <div class="legend-title">Barrier-Free Index</div>
+
+  <div class="legend">
+    <div class="legend-item"><div class="color-box" style="background:#7f0000"></div>0 - 0.25</div>
+    <div class="legend-item"><div class="color-box" style="background:#a50f15"></div>0.25 - 0.5</div>
+    <div class="legend-item"><div class="color-box" style="background:#cb181d"></div>0.5 - 0.75</div>
+    <div class="legend-item"><div class="color-box" style="background:#ef3b2c"></div>0.75 - 1</div>
+    <div class="legend-item"><div class="color-box" style="background:#fb6a4a"></div>1 - 1.25</div>
+    <div class="legend-item"><div class="color-box" style="background:#fc9272"></div>1.25 - 1.5</div>
+    <div class="legend-item"><div class="color-box" style="background:#fcbba1"></div>1.5 - 1.75</div>
+    <div class="legend-item"><div class="color-box" style="background:#fee0d2"></div>1.75 - 2</div>
+    <div class="legend-item"><div class="color-box" style="background:#fff5f0"></div>2+</div>
+  </div>
+
+  <div class="note">
+    Indicators include:
+    <br><br>
+    • Broken streetlights<br>
+    • Illegal parking<br>
+    • Tactile paving defects<br>
+    • Crosswalk issues<br>
+    • Sidewalk obstacles<br>
+    • Narrow pedestrian space<br>
+    • Pavement condition
+  </div>
+
+</div>
+
+<div id="map"></div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<script>
+
+const map = L.map('map').setView([37.658, 126.832], 11);
+
+L.tileLayer(
+  'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+  {
+    attribution:'© OpenStreetMap'
+  }
+).addTo(map);
+
+function getColor(d){
+  return d > 3.5 ? '#fff5f0' :
+         d > 3.0 ? '#fee0d2' :
+         d > 2.5 ? '#fcbba1' :
+         d > 2.0 ? '#fc9272' :
+         d > 1.5 ? '#fb6a4a' :
+         d > 1.0 ? '#ef3b2c' :
+         d > 0.75 ? '#cb181d' :
+         d > 0.5 ? '#a50f15' :
+         '#7f0000';
+}
+
+const districts = [
+  {
+    name:"Daedeok-dong",
+    score:1.6,
+    coords:[37.624,126.865]
+  },
+  {
+    name:"Janghang-dong",
+    score:2.4,
+    coords:[37.658,126.772]
+  },
+  {
+    name:"Baekseok-dong",
+    score:2.8,
+    coords:[37.643,126.788]
+  },
+  {
+    name:"Tanhyeon-dong",
+    score:2.2,
+    coords:[37.695,126.762]
+  },
+  {
+    name:"Gobong-dong",
+    score:2.9,
+    coords:[37.711,126.847]
+  },
+  {
+    name:"Hwajeong-dong",
+    score:3.1,
+    coords:[37.634,126.833]
+  },
+  {
+    name:"Haengsin-dong",
+    score:2.6,
+    coords:[37.615,126.838]
+  },
+  {
+    name:"Songsan-dong",
+    score:3.2,
+    coords:[37.675,126.705]
+  }
+];
+
+districts.forEach(district=>{
+
+  L.circleMarker(district.coords,{
+    radius:30,
+    fillColor:getColor(district.score),
+    color:'#ffffff',
+    weight:2,
+    opacity:1,
+    fillOpacity:0.85
+  })
+  .addTo(map)
+  .bindPopup(`
+    <div class="popup-title">${district.name}</div>
+    Barrier-Free Index: ${district.score}
+  `);
+
+});
+
+</script>
+
+</body>
+</html>
